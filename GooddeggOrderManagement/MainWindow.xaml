@@ -1,0 +1,768 @@
+<Window x:Class="GooddeggOrderManagement.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="GOODDEGG ORDER MANAGEMENT"
+        Icon="/Assets/gooddegg-logo.png"
+        Height="440"
+        Width="620"
+        MinHeight="440"
+        MinWidth="620"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        WindowStyle="SingleBorderWindow"
+        ResizeMode="CanResize"
+        Background="#0B1220">
+    <Window.Resources>
+        <Color x:Key="PageTopColor">#0F172A</Color>
+        <Color x:Key="PageBottomColor">#1E293B</Color>
+        <SolidColorBrush x:Key="CardBg" Color="#F8FAFC" />
+        <SolidColorBrush x:Key="CardLine" Color="#DCE4EE" />
+        <SolidColorBrush x:Key="Primary" Color="#0EA5E9" />
+        <SolidColorBrush x:Key="PrimaryHover" Color="#0284C7" />
+        <SolidColorBrush x:Key="Label" Color="#334155" />
+        <SolidColorBrush x:Key="TextMain" Color="#0F172A" />
+        <SolidColorBrush x:Key="BodyBg" Color="#EAF0F7" />
+        <SolidColorBrush x:Key="PanelBorder" Color="#D6DEE8" />
+
+        <Style TargetType="TextBox">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="Background" Value="White" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="#0EA5E9" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="PasswordBox">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="Background" Value="White" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="#0EA5E9" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="Button">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="{StaticResource Primary}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Padding" Value="14,4" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource PrimaryHover}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="#0F172A" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+
+        <Style x:Key="FormLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource Label}" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+
+        <Style x:Key="SideMenuButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Height" Value="44" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+            <Setter Property="Background" Value="#1E40AF" />
+        </Style>
+
+        <Style x:Key="AppTabItemStyle" TargetType="TabItem">
+            <Setter Property="Foreground" Value="#334155" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Padding" Value="18,8" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="TabBorder"
+                                Background="#E2E8F0"
+                                BorderBrush="#CBD5E1"
+                                BorderThickness="1"
+                                CornerRadius="8,8,0,0"
+                                Margin="0,0,6,0"
+                                Padding="14,8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" ContentSource="Header" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="White" />
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="#0EA5E9" />
+                                <Setter Property="Foreground" Value="#0F172A" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="#F8FAFC" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid x:Name="LoginView">
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                    <GradientStop Color="{StaticResource PageTopColor}" Offset="0" />
+                    <GradientStop Color="{StaticResource PageBottomColor}" Offset="1" />
+                </LinearGradientBrush>
+            </Grid.Background>
+
+            <Ellipse Width="340" Height="340" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-120,-120,0,0" Opacity="0.2" Fill="#38BDF8" />
+            <Ellipse Width="280" Height="280" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-100,-100" Opacity="0.18" Fill="#22D3EE" />
+
+            <Border x:Name="LoginCard"
+                    Width="560"
+                    Padding="30"
+                    CornerRadius="18"
+                    BorderThickness="1"
+                    BorderBrush="{StaticResource CardLine}"
+                    Background="{StaticResource CardBg}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Opacity="0">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="20" ShadowDepth="0" Color="#0F172A" Opacity="0.28" />
+                </Border.Effect>
+                <Border.RenderTransform>
+                    <TranslateTransform Y="18" />
+                </Border.RenderTransform>
+                <Border.Triggers>
+                    <EventTrigger RoutedEvent="Loaded">
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="LoginCard" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.45" />
+                                <DoubleAnimation Storyboard.TargetName="LoginCard" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" From="18" To="0" Duration="0:0:0.45">
+                                    <DoubleAnimation.EasingFunction>
+                                        <CubicEase EasingMode="EaseOut" />
+                                    </DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </EventTrigger>
+                </Border.Triggers>
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="22" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="14" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="20" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="GOODDEGG ORDER MANAGEMENT" FontFamily="Segoe UI Semibold" FontSize="23" Foreground="{StaticResource TextMain}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" />
+                    <TextBlock Grid.Row="1" Margin="0,8,0,0" Text="Secure login for order desk" FontSize="13" Foreground="{StaticResource Label}" TextAlignment="Center" HorizontalAlignment="Center" />
+
+                    <TextBlock Grid.Row="3" Text="User" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Label}" Margin="0,0,0,6" />
+                    <TextBox x:Name="UserTextBox" Grid.Row="4" KeyDown="Input_KeyDown" TextChanged="InputChanged" />
+
+                    <TextBlock Grid.Row="6" Text="PIN" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Label}" Margin="0,0,0,6" />
+                    <PasswordBox x:Name="PinPasswordBox" Grid.Row="7" KeyDown="Input_KeyDown" PasswordChanged="PinChanged" />
+
+                    <Button Grid.Row="9" Content="Login" Click="LoginButton_Click" />
+
+                    <TextBlock x:Name="StatusTextBlock" Grid.Row="10" Margin="0,10,0,0" MinHeight="22" FontSize="13" FontWeight="SemiBold" TextAlignment="Center" HorizontalAlignment="Stretch" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Grid x:Name="CrudView" Visibility="Collapsed" Background="{StaticResource BodyBg}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Background="#0F172A" Padding="18,14">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Image Source="/Assets/gooddegg-logo.png" Width="38" Height="38" Margin="0,0,12,0" />
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="GOODDEGG ORDER MANAGEMENT" Foreground="White" FontSize="22" FontWeight="Bold" />
+                        <TextBlock Text="Welcome. Manage office contacts and profile settings." Foreground="#93C5FD" FontSize="13" Margin="0,2,0,0" />
+                    </StackPanel>
+
+                    <Border Grid.Column="2" Background="#1E293B" CornerRadius="10" Padding="12,8" VerticalAlignment="Center">
+                        <TextBlock Text="Admin Panel" Foreground="#BAE6FD" FontWeight="SemiBold" />
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="1" Margin="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Background="#0F172A" CornerRadius="14" Padding="14" BorderBrush="#1E293B" BorderThickness="1">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="18" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Text="Menu" Foreground="#BAE6FD" FontWeight="SemiBold" FontSize="16" />
+
+                        <StackPanel Grid.Row="2">
+                            <Button Content="ROOM"
+                                    Style="{StaticResource SideMenuButtonStyle}"
+                                    Background="#7C3AED"
+                                    Click="RoomViewButton_Click" />
+                            <Button Content="Vendor Info"
+                                    Style="{StaticResource SideMenuButtonStyle}"
+                                    Background="#2563EB"
+                                    Click="VendorViewButton_Click" />
+                            <Button Content="Stock Check"
+                                    Style="{StaticResource SideMenuButtonStyle}"
+                                    Background="#0F766E"
+                                    Click="StockViewButton_Click" />
+                            <Button Content="Products"
+                                    Style="{StaticResource SideMenuButtonStyle}"
+                                    Background="#7C2D12"
+                                    Click="ProductsViewButton_Click" />
+                            <Button Content="Profile"
+                                    Style="{StaticResource SideMenuButtonStyle}"
+                                    Background="#7C3AED"
+                                    Click="ProfileViewButton_Click" />
+                        </StackPanel>
+
+                        <Button Grid.Row="4"
+                                Content="Logout"
+                                Style="{StaticResource SideMenuButtonStyle}"
+                                Margin="0,0,0,0"
+                                Background="#DC2626"
+                                Click="LogoutButton_Click" />
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="2" Background="White" CornerRadius="14" BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" Padding="12">
+                    <Grid>
+                        <Grid x:Name="VendorContentView" Margin="2,10,2,2">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <Border Background="#F8FAFC" BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,10">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="12" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="12" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Text="Vendor Info Entry Form" Style="{StaticResource SectionTitleStyle}" />
+
+                                    <Grid Grid.Row="1">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="20" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Inventory" Style="{StaticResource FormLabelStyle}" />
+                                            <TextBox x:Name="InventoryTextBox" TextChanged="CrudInput_TextChanged" />
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Full Name" Style="{StaticResource FormLabelStyle}" />
+                                            <TextBox x:Name="FullNameTextBox" TextChanged="CrudInput_TextChanged" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Grid Grid.Row="3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="20" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Email" Style="{StaticResource FormLabelStyle}" />
+                                            <TextBox x:Name="EmailTextBox" TextChanged="CrudInput_TextChanged" />
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Vendor Phone Number" Style="{StaticResource FormLabelStyle}" />
+                                            <TextBox x:Name="OfficePhoneTextBox" TextChanged="CrudInput_TextChanged" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Grid Grid.Row="5">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="14" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <TextBlock Grid.Row="0" Text="Vendor Address" Style="{StaticResource FormLabelStyle}" />
+                                        <TextBox x:Name="OfficeAddressTextBox"
+                                                 Grid.Row="1"
+                                                 Height="86"
+                                                 TextWrapping="Wrap"
+                                                 AcceptsReturn="True"
+                                                 VerticalContentAlignment="Top"
+                                                 TextChanged="CrudInput_TextChanged" />
+
+                                        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Left">
+                                    <Button Content="Save" Width="120" Margin="0,0,10,0" Click="SaveContactButton_Click" />
+                                    <Button Content="Update" Width="120" Margin="0,0,10,0" Click="UpdateContactButton_Click" />
+                                    <Button Content="Delete" Width="120" Margin="0,0,10,0" Background="#DC2626" Click="DeleteContactButton_Click" />
+                                    <Button Content="Clear" Width="120" Background="#475569" Click="ClearButton_Click" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" CornerRadius="10" Padding="12">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock x:Name="CrudStatusTextBlock" MinHeight="24" FontSize="13" FontWeight="SemiBold" Foreground="#334155" Margin="2,0,0,8" />
+
+                                    <DataGrid x:Name="ContactsDataGrid" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" SelectionMode="Single" SelectionChanged="ContactsDataGrid_SelectionChanged" HeadersVisibility="Column" RowHeaderWidth="0" GridLinesVisibility="Horizontal" BorderThickness="0">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="70" />
+                                            <DataGridTextColumn Header="Inventory" Binding="{Binding Inventory}" Width="180" />
+                                            <DataGridTextColumn Header="Full Name" Binding="{Binding FullName}" Width="190" />
+                                            <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="220" />
+                                            <DataGridTextColumn Header="Vendor Address" Binding="{Binding OfficeAddress}" Width="240" />
+                                            <DataGridTextColumn Header="Vendor Phone" Binding="{Binding OfficePhoneNumber}" Width="170" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Grid x:Name="ProfileContentView" Margin="2,10,2,2" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <Border Background="#F8FAFC" BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.ColumnSpan="3" Text="User Profile Management" Style="{StaticResource SectionTitleStyle}" />
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,6,8,0" Text="Username" Style="{StaticResource FormLabelStyle}" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Margin="8,6,8,0" Text="PIN" Style="{StaticResource FormLabelStyle}" />
+
+                                    <TextBox x:Name="ProfileUsernameTextBox" Grid.Row="2" Grid.Column="0" Margin="0,0,8,10" TextChanged="ProfileInput_TextChanged" />
+                                    <PasswordBox x:Name="ProfilePinPasswordBox" Grid.Row="2" Grid.Column="1" Margin="8,0,8,10" PasswordChanged="ProfilePin_Changed" />
+
+                                    <StackPanel Grid.Row="3" Grid.ColumnSpan="3" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,4,0,0">
+                                        <Button Content="Add Profile" Width="130" Margin="0,0,10,0" Click="AddProfileButton_Click" />
+                                        <Button Content="Update Profile" Width="130" Margin="0,0,10,0" Click="UpdateProfileButton_Click" />
+                                        <Button Content="Delete Profile" Width="130" Margin="0,0,10,0" Background="#DC2626" Click="DeleteProfileButton_Click" />
+                                        <Button Content="Clear" Width="120" Background="#475569" Click="ClearProfileButton_Click" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" CornerRadius="10" Padding="12">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock x:Name="ProfileStatusTextBlock" MinHeight="24" FontSize="13" FontWeight="SemiBold" Foreground="#334155" Margin="2,0,0,8" />
+
+                                    <DataGrid x:Name="ProfilesDataGrid" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" SelectionMode="Single" SelectionChanged="ProfilesDataGrid_SelectionChanged" HeadersVisibility="Column" RowHeaderWidth="0" GridLinesVisibility="Horizontal" BorderThickness="0">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="70" />
+                                            <DataGridTextColumn Header="Username" Binding="{Binding Username}" Width="220" />
+                                            <DataGridTextColumn Header="PIN" Binding="{Binding Pin}" Width="140" />
+                                            <DataGridTextColumn Header="Created" Binding="{Binding CreatedAt}" Width="220" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Grid x:Name="StockContentView" Margin="2,10,2,2" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <Border Background="#F8FAFC" BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,10">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Text="Stock Check Import" Style="{StaticResource SectionTitleStyle}" />
+
+                                    <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="Upload CSV"
+                                                x:Name="UploadStockCsvButton"
+                                                Width="150"
+                                                Background="#0F766E"
+                                                Click="UploadStockCsvButton_Click" />
+                                        <TextBlock Text="Upload inventory CSV to insert/update by SKU."
+                                                   Margin="14,0,0,0"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="#475569"
+                                                   FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" CornerRadius="10" Padding="12">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="10" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock x:Name="StockStatusTextBlock"
+                                               MinHeight="24"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               Foreground="#334155"
+                                               Margin="2,0,0,8" />
+
+                                    <Grid Grid.Row="1">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="240" />
+                                            <ColumnDefinition Width="20" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Text="Search SKU:"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,0,10,0"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#334155" />
+                                        <TextBox x:Name="StockSearchTextBox"
+                                                 Grid.Column="1"
+                                                 Height="34"
+                                                 VerticalContentAlignment="Center"
+                                                 TextChanged="StockSearchTextBox_TextChanged" />
+                                    </Grid>
+
+                                    <DataGrid x:Name="StockDataGrid"
+                                              Grid.Row="3"
+                                              AutoGenerateColumns="False"
+                                              CanUserAddRows="False"
+                                              IsReadOnly="True"
+                                              SelectionMode="Single"
+                                              SelectionUnit="Cell"
+                                              ClipboardCopyMode="ExcludeHeader"
+                                              HeadersVisibility="Column"
+                                              RowHeaderWidth="0"
+                                              GridLinesVisibility="Horizontal"
+                                              BorderThickness="0"
+                                              KeyDown="StockDataGrid_KeyDown">
+                                        <DataGrid.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="Copy SKU" Click="CopySkuMenuItem_Click" />
+                                            </ContextMenu>
+                                        </DataGrid.ContextMenu>
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="SKU" Binding="{Binding Sku}" Width="180" />
+                                            <DataGridTextColumn Header="Qty" Binding="{Binding Quantity}" Width="110" />
+                                            <DataGridTextColumn Header="Last Year Page" Binding="{Binding LastYearPage}" Width="160" />
+                                            <DataGridTextColumn Header="Current Year Page" Binding="{Binding CurrYearPage}" Width="170" />
+                                            <DataGridTextColumn Header="Updated At" Binding="{Binding UpdatedAt}" Width="190" />
+                                            <DataGridTextColumn Header="Source File" Binding="{Binding SourceFile}" Width="220" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Grid>
+                            </Border>
+
+                            <Border x:Name="StockLoadingOverlay"
+                                    Grid.RowSpan="2"
+                                    Visibility="Collapsed"
+                                    Background="#88000000"
+                                    CornerRadius="10"
+                                    Margin="8">
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <Border Background="#111827" CornerRadius="10" Padding="18">
+                                        <StackPanel Width="260">
+                                            <TextBlock Text="Importing CSV..."
+                                                       Foreground="White"
+                                                       FontSize="16"
+                                                       FontWeight="Bold"
+                                                       HorizontalAlignment="Center" />
+                                            <TextBlock Text="Please wait while stock data is syncing."
+                                                       Foreground="#CBD5E1"
+                                                       Margin="0,8,0,10"
+                                                       HorizontalAlignment="Center" />
+                                            <ProgressBar IsIndeterminate="True" Height="8" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Grid x:Name="ProductsContentView" Margin="2,10,2,2" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <Border Background="#F8FAFC" BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,10">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Text="Products Import" Style="{StaticResource SectionTitleStyle}" />
+
+                                    <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="Upload Products File"
+                                                x:Name="UploadProductsFileButton"
+                                                Width="190"
+                                                Background="#7C2D12"
+                                                Click="UploadProductsFileButton_Click" />
+                                        <TextBlock Text="Supports XLSX/CSV. Upsert by SKU (Item)."
+                                                   Margin="14,0,0,0"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="#475569"
+                                                   FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" CornerRadius="10" Padding="12">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="10" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock x:Name="ProductsStatusTextBlock"
+                                               MinHeight="24"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               Foreground="#334155"
+                                               Margin="2,0,0,8" />
+
+                                    <Grid Grid.Row="1">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="220" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Text="Search SKU:"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,0,10,0"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#334155" />
+                                        <TextBox x:Name="ProductsSearchTextBox"
+                                                 Grid.Column="1"
+                                                 Height="34"
+                                                 VerticalContentAlignment="Center"
+                                                 TextChanged="ProductsSearchTextBox_TextChanged" />
+
+                                        <TextBlock x:Name="ProductsTotalSkuTextBlock"
+                                                   Grid.Column="4"
+                                                   VerticalAlignment="Center"
+                                                   HorizontalAlignment="Right"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#1E293B"
+                                                   Text="Total SKU: 0" />
+                                    </Grid>
+
+                                    <DataGrid x:Name="ProductsDataGrid"
+                                              Grid.Row="3"
+                                              AutoGenerateColumns="False"
+                                              CanUserAddRows="False"
+                                              IsReadOnly="True"
+                                              SelectionMode="Single"
+                                              SelectionUnit="Cell"
+                                              ClipboardCopyMode="ExcludeHeader"
+                                              HeadersVisibility="Column"
+                                              RowHeaderWidth="0"
+                                              GridLinesVisibility="Horizontal"
+                                              BorderThickness="0">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="SKU" Binding="{Binding Sku}" Width="160" />
+                                            <DataGridTextColumn Header="Parts for Group Items" Binding="{Binding PartsForGroupItems}" Width="170" />
+                                            <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="140" />
+                                            <DataGridTextColumn Header="Subcategory" Binding="{Binding Subcategory}" Width="140" />
+                                            <DataGridTextColumn Header="East" Binding="{Binding East}" Width="100" />
+                                            <DataGridTextColumn Header="Shipping Length (IN)" Binding="{Binding ShippingLengthIn}" Width="150" />
+                                            <DataGridTextColumn Header="Shipping Width (IN)" Binding="{Binding ShippingWidthIn}" Width="150" />
+                                            <DataGridTextColumn Header="Shipping Height (IN)" Binding="{Binding ShippingHeightIn}" Width="150" />
+                                            <DataGridTextColumn Header="Volume (CUFT)" Binding="{Binding VolumeCuft}" Width="130" />
+                                            <DataGridTextColumn Header="Weight (LB)" Binding="{Binding WeightLb}" Width="120" />
+                                            <DataGridTextColumn Header="Product Dimension (Inch)" Binding="{Binding ProductDimensionInch}" Width="180" />
+                                            <DataGridTextColumn Header="Color" Binding="{Binding Color}" Width="120" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Grid>
+                            </Border>
+
+                            <Border x:Name="ProductsLoadingOverlay"
+                                    Grid.RowSpan="2"
+                                    Visibility="Collapsed"
+                                    Background="#88000000"
+                                    CornerRadius="10"
+                                    Margin="8">
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <Border Background="#111827" CornerRadius="10" Padding="18">
+                                        <StackPanel Width="280">
+                                            <TextBlock Text="Importing products..."
+                                                       Foreground="White"
+                                                       FontSize="16"
+                                                       FontWeight="Bold"
+                                                       HorizontalAlignment="Center" />
+                                            <TextBlock Text="Please wait while products are syncing."
+                                                       Foreground="#CBD5E1"
+                                                       Margin="0,8,0,10"
+                                                       HorizontalAlignment="Center" />
+                                            <ProgressBar IsIndeterminate="True" Height="8" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Grid x:Name="RoomContentView" Margin="2,10,2,2" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <Border Background="#F8FAFC" BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="260" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Text="Search SKU:"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,10,0"
+                                               FontWeight="SemiBold"
+                                               Foreground="#334155" />
+                                    <TextBox x:Name="RoomSkuSearchTextBox"
+                                             Grid.Column="1"
+                                             Height="34"
+                                             VerticalContentAlignment="Center"
+                                             KeyDown="RoomSkuSearchTextBox_KeyDown" />
+                                    <Button Grid.Column="3"
+                                            Content="Search"
+                                            Width="110"
+                                            Height="34"
+                                            Background="#7C3AED"
+                                            Click="RoomSearchButton_Click" />
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" CornerRadius="10" Padding="12">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Text="Product + Stock Summary"
+                                               FontSize="16"
+                                               FontWeight="Bold"
+                                               Foreground="#1F2937" />
+                                    <RichTextBox x:Name="RoomResultRichTextBox"
+                                                 Grid.Row="1"
+                                                 Margin="0,10,0,10"
+                                                 MinHeight="340"
+                                                 VerticalAlignment="Stretch"
+                                                 VerticalScrollBarVisibility="Auto"
+                                                 HorizontalScrollBarVisibility="Auto"
+                                                 IsReadOnly="True"
+                                                 IsDocumentEnabled="True"
+                                                 BorderBrush="#CBD5E1"
+                                                 BorderThickness="1.5"
+                                                 Padding="10" />
+                                    <Button Grid.Row="2"
+                                            Content="Copy Info"
+                                            Width="120"
+                                            Background="#334155"
+                                            Click="CopyRoomResultInfoButton_Click" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
