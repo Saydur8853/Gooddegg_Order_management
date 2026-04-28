@@ -267,6 +267,14 @@
                                     Style="{StaticResource SideMenuButtonStyle}"
                                     Background="#7C3AED"
                                     Click="ProfileViewButton_Click" />
+                            <Button Content="Shopify Orders"
+                                    Style="{StaticResource SideMenuButtonStyle}"
+                                    Background="#0E7490"
+                                    Click="ShopifyOrdersViewButton_Click" />
+                            <Button Content="Shopify API"
+                                    Style="{StaticResource SideMenuButtonStyle}"
+                                    Background="#0369A1"
+                                    Click="ShopifyApiViewButton_Click" />
                         </StackPanel>
 
                         <Button Grid.Row="4"
@@ -757,6 +765,154 @@
                                             Width="120"
                                             Background="#334155"
                                             Click="CopyRoomResultInfoButton_Click" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Grid x:Name="ShopifyOrdersContentView" Margin="2,10,2,2" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <Border Background="#F8FAFC" BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,10">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="10" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0"
+                                               Text="Shopify Orders"
+                                               Style="{StaticResource SectionTitleStyle}" />
+
+                                    <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button x:Name="LoadShopifyOrdersButton"
+                                                Content="Load Orders"
+                                                Width="140"
+                                                Height="36"
+                                                Background="#0E7490"
+                                                Click="LoadShopifyOrdersButton_Click" />
+                                        <TextBlock x:Name="ShopifyOrdersStatusTextBlock"
+                                                   Margin="14,8,0,0"
+                                                   Foreground="{StaticResource Label}"
+                                                   FontWeight="SemiBold"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="3" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Search Order #"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="#334155"
+                                                   FontWeight="SemiBold"
+                                                   Margin="0,0,10,0" />
+                                        <TextBox x:Name="ShopifyOrderSearchTextBox"
+                                                 Width="240"
+                                                 Height="34"
+                                                 TextChanged="ShopifyOrderSearchTextBox_TextChanged" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Row="1" Background="#F8FAFC" BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" CornerRadius="10" Padding="10">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="Order Details" FontWeight="Bold" Foreground="#334155" FontSize="14" />
+                                    <TextBox x:Name="ShopifyOrderDetailsTextBox"
+                                             Grid.Row="1"
+                                             Margin="0,8,0,0"
+                                             Height="Auto"
+                                             TextWrapping="Wrap"
+                                             AcceptsReturn="True"
+                                             VerticalScrollBarVisibility="Auto"
+                                             VerticalAlignment="Stretch"
+                                             IsReadOnly="True" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Grid x:Name="ShopifyApiContentView" Margin="2,10,2,2" Visibility="Collapsed">
+                            <Border Background="#F8FAFC" BorderBrush="{StaticResource PanelBorder}" BorderThickness="1" CornerRadius="10" Padding="14">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="10" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="10" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="10" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="14" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Row="0"
+                                               Grid.ColumnSpan="3"
+                                               Text="Shopify API"
+                                               Style="{StaticResource SectionTitleStyle}" />
+
+                                    <StackPanel Grid.Row="1" Grid.Column="0">
+                                        <TextBlock Text="Shop Domain (example: yourshop.myshopify.com)" Style="{StaticResource FormLabelStyle}" />
+                                        <TextBox x:Name="ShopifyShopDomainTextBox" Height="36" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="1" Grid.Column="2">
+                                        <TextBlock Text="Admin API Access Token" Style="{StaticResource FormLabelStyle}" />
+                                        <PasswordBox x:Name="ShopifyAccessTokenPasswordBox" Height="36" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="3" Grid.Column="0">
+                                        <TextBlock Text="API Version (example: 2025-10)" Style="{StaticResource FormLabelStyle}" />
+                                        <TextBox x:Name="ShopifyApiVersionTextBox" Height="36" Text="2025-10" />
+                                    </StackPanel>
+
+                                    <Grid Grid.Row="5" Grid.ColumnSpan="3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="14" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Client ID (API key)" Style="{StaticResource FormLabelStyle}" />
+                                            <TextBox x:Name="ShopifyClientIdTextBox" Height="36" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Client Secret" Style="{StaticResource FormLabelStyle}" />
+                                            <PasswordBox x:Name="ShopifyClientSecretPasswordBox" Height="36" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <StackPanel Grid.Row="7"
+                                                Grid.ColumnSpan="3"
+                                                Orientation="Horizontal"
+                                                VerticalAlignment="Center">
+                                        <Button x:Name="StartShopifyOAuthButton"
+                                                Content="Connect OAuth"
+                                                Width="140"
+                                                Height="36"
+                                                Background="#1D4ED8"
+                                                Click="StartShopifyOAuthButton_Click" />
+                                        <TextBlock Margin="12,9,0,0"
+                                                   Foreground="#475569"
+                                                   FontSize="12"
+                                                   Text="Redirect URI used: http://127.0.0.1:8787/shopify/callback/" />
+                                    </StackPanel>
+
+                                    <TextBlock Grid.Row="8"
+                                               Grid.ColumnSpan="3"
+                                               Text="Use this page for Shopify API connection and OAuth token setup."
+                                               Foreground="#475569"
+                                               FontSize="12" />
                                 </Grid>
                             </Border>
                         </Grid>

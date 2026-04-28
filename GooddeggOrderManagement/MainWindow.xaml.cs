@@ -1,4 +1,6 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Net;
 using System.Net.Mail;
 using System.Text;
 using System.Threading.Tasks;
@@ -19,13 +21,16 @@ public partial class MainWindow : Window
     private readonly OfficeContactService _officeContactService = new();
     private readonly StockService _stockService = new();
     private readonly ProductService _productService = new();
+    private readonly ShopifyService _shopifyService = new();
 
     private readonly ObservableCollection<OfficeContact> _contacts = [];
     private readonly ObservableCollection<AppUser> _users = [];
     private readonly ObservableCollection<StockItem> _stockItems = [];
     private readonly ObservableCollection<ProductItem> _productItems = [];
+    private readonly ObservableCollection<ShopifyOrderItem> _shopifyOrders = [];
     private readonly List<StockItem> _allStockItems = [];
     private readonly List<ProductItem> _allProductItems = [];
+    private readonly List<ShopifyOrderItem> _allShopifyOrders = [];
 
     private int? _selectedContactId;
     private int? _selectedUserId;
@@ -36,6 +41,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        ApplyEnvDefaults();
 
         _authService.InitializeAuthStorage();
 
@@ -45,6 +51,37 @@ public partial class MainWindow : Window
         SetProfileStatus("Select a profile to edit PIN.", Brushes.SlateGray);
         SetStockStatus("Upload CSV to start stock sync.", Brushes.SlateGray);
         SetProductsStatus("Upload XLSX/CSV to sync products.", Brushes.SlateGray);
+        SetShopifyOrdersStatus("Enter shop domain and access token.", Brushes.SlateGray);
+    }
+
+    private void ApplyEnvDefaults()
+    {
+        Dictionary<string, string> env = EnvFileService.LoadFromWorkspace();
+
+        if (env.TryGetValue("SHOPIFY_SHOP_DOMAIN", out string? shopDomain) && !string.IsNullOrWhiteSpace(shopDomain))
+        {
+            ShopifyShopDomainTextBox.Text = shopDomain.Trim();
+        }
+
+        if (env.TryGetValue("SHOPIFY_API_VERSION", out string? apiVersion) && !string.IsNullOrWhiteSpace(apiVersion))
+        {
+            ShopifyApiVersionTextBox.Text = apiVersion.Trim();
+        }
+
+        if (env.TryGetValue("SHOPIFY_CLIENT_ID", out string? clientId) && !string.IsNullOrWhiteSpace(clientId))
+        {
+            ShopifyClientIdTextBox.Text = clientId.Trim();
+        }
+
+        if (env.TryGetValue("SHOPIFY_CLIENT_SECRET", out string? clientSecret) && !string.IsNullOrWhiteSpace(clientSecret))
+        {
+            ShopifyClientSecretPasswordBox.Password = clientSecret.Trim();
+        }
+
+        if (env.TryGetValue("SHOPIFY_ADMIN_ACCESS_TOKEN", out string? token) && !string.IsNullOrWhiteSpace(token))
+        {
+            ShopifyAccessTokenPasswordBox.Password = token.Trim();
+        }
     }
 
     private void LoginButton_Click(object sender, RoutedEventArgs e)
@@ -309,9 +346,205 @@ public partial class MainWindow : Window
         ShowProductsContent();
     }
 
+    private void ShopifyOrdersViewButton_Click(object sender, RoutedEventArgs e)
+    {
+        ShowShopifyOrdersContent();
+    }
+
+    private void ShopifyApiViewButton_Click(object sender, RoutedEventArgs e)
+    {
+        ShowShopifyApiContent();
+    }
+
     private void RoomSearchButton_Click(object sender, RoutedEventArgs e)
     {
         RunRoomSearch();
+    }
+
+    private async void LoadShopifyOrdersButton_Click(object sender, RoutedEventArgs e)
+    {
+        string shopDomain = ShopifyShopDomainTextBox.Text.Trim();
+        string accessToken = ShopifyAccessTokenPasswordBox.Password.Trim();
+        string apiVersion = ShopifyApiVersionTextBox.Text.Trim();
+        string orderNumber = ShopifyOrderSearchTextBox.Text.Trim();
+
+        if (string.IsNullOrWhiteSpace(shopDomain))
+        {
+            SetShopifyOrdersStatus("Enter Shopify shop domain.", Brushes.IndianRed);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(accessToken))
+        {
+            SetShopifyOrdersStatus("Enter Shopify Admin API access token.", Brushes.IndianRed);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(orderNumber))
+        {
+            SetShopifyOrdersStatus("Enter an order number in search box (example: #1881).", Brushes.IndianRed);
+            ShopifyOrderDetailsTextBox.Text = "Type order number and click Load Orders.";
+            return;
+        }
+
+        try
+        {
+            SetShopifyOrdersLoading(true);
+            SetShopifyOrdersStatus($"Searching order {orderNumber}...", Brushes.DodgerBlue);
+
+            ShopifyOrderItem? order = await _shopifyService.GetOrderByNumberAsync(shopDomain, accessToken, apiVersion, orderNumber);
+            if (order is null)
+            {
+                // Fallback: Shopify name filter may not return expected result in some stores/versions.
+                List<ShopifyOrderItem> latestOrders = await _shopifyService.GetOrdersAsync(shopDomain, accessToken, apiVersion, limit: 250);
+                order = latestOrders.FirstOrDefault(x => string.Equals(x.OrderName, orderNumber, StringComparison.OrdinalIgnoreCase))
+                        ?? latestOrders.FirstOrDefault(x => x.OrderName.Contains(orderNumber, StringComparison.OrdinalIgnoreCase));
+            }
+            _allShopifyOrders.Clear();
+            if (order is null)
+            {
+                ShopifyOrderDetailsTextBox.Text = $"No order found for: {orderNumber}";
+                SetShopifyOrdersStatus("Order not found.", Brushes.IndianRed);
+                return;
+            }
+
+            _allShopifyOrders.Add(order);
+            ShopifyOrderDetailsTextBox.Text = BuildShopifyOrderDetailsText(order);
+            SetShopifyOrdersStatus($"Loaded details for {order.OrderName}.", Brushes.SeaGreen);
+        }
+        catch (Exception ex)
+        {
+            SetShopifyOrdersStatus($"Failed to load orders: {ex.Message}", Brushes.IndianRed);
+        }
+        finally
+        {
+            SetShopifyOrdersLoading(false);
+        }
+    }
+
+    private void ShopifyOrderSearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(ShopifyOrderSearchTextBox.Text))
+        {
+            ShopifyOrderDetailsTextBox.Text = "Type order number and click Load Orders.";
+        }
+    }
+
+    private async void StartShopifyOAuthButton_Click(object sender, RoutedEventArgs e)
+    {
+        string shopDomain = ShopifyShopDomainTextBox.Text.Trim();
+        string clientId = ShopifyClientIdTextBox.Text.Trim();
+        string clientSecret = ShopifyClientSecretPasswordBox.Password.Trim();
+        const string redirectUri = "http://127.0.0.1:8787/shopify/callback/";
+        const string scopes = "read_orders";
+
+        if (string.IsNullOrWhiteSpace(shopDomain))
+        {
+            SetShopifyOrdersStatus("Enter Shopify shop domain.", Brushes.IndianRed);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(clientId) || string.IsNullOrWhiteSpace(clientSecret))
+        {
+            SetShopifyOrdersStatus("Enter Client ID and Client Secret first.", Brushes.IndianRed);
+            return;
+        }
+
+        string state = Guid.NewGuid().ToString("N");
+        string authUrl = _shopifyService.BuildAuthorizationUrl(shopDomain, clientId, scopes, redirectUri, state);
+
+        using var listener = new HttpListener();
+        listener.Prefixes.Add(redirectUri);
+
+        try
+        {
+            listener.Start();
+        }
+        catch (Exception ex)
+        {
+            SetShopifyOrdersStatus($"Cannot start OAuth callback listener: {ex.Message}", Brushes.IndianRed);
+            return;
+        }
+
+        try
+        {
+            SetShopifyOrdersLoading(true);
+            SetShopifyOrdersStatus("Opening Shopify OAuth in browser...", Brushes.DodgerBlue);
+
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = authUrl,
+                UseShellExecute = true
+            });
+
+            Task<HttpListenerContext> callbackTask = listener.GetContextAsync();
+            Task timeoutTask = Task.Delay(TimeSpan.FromMinutes(3));
+            Task completed = await Task.WhenAny(callbackTask, timeoutTask);
+
+            if (completed != callbackTask)
+            {
+                SetShopifyOrdersStatus("OAuth timed out. Try again.", Brushes.IndianRed);
+                return;
+            }
+
+            HttpListenerContext context = callbackTask.Result;
+            Dictionary<string, string> callbackParams = ParseQueryString(context.Request.Url?.Query);
+
+            string html = "<html><body style='font-family:Segoe UI;padding:20px;'><h3>Shopify connected.</h3><p>You can close this tab and return to Gooddegg Order Management.</p></body></html>";
+            byte[] bytes = Encoding.UTF8.GetBytes(html);
+            context.Response.ContentType = "text/html; charset=utf-8";
+            context.Response.ContentLength64 = bytes.Length;
+            await context.Response.OutputStream.WriteAsync(bytes);
+            context.Response.OutputStream.Close();
+
+            if (callbackParams.TryGetValue("error", out string? oauthError) && !string.IsNullOrWhiteSpace(oauthError))
+            {
+                SetShopifyOrdersStatus($"OAuth failed: {oauthError}", Brushes.IndianRed);
+                return;
+            }
+
+            if (!callbackParams.TryGetValue("state", out string? returnedState) || !string.Equals(returnedState, state, StringComparison.Ordinal))
+            {
+                SetShopifyOrdersStatus("OAuth state mismatch. Request rejected.", Brushes.IndianRed);
+                return;
+            }
+
+            bool validHmac = _shopifyService.ValidateCallbackHmac(callbackParams, clientSecret);
+            if (!validHmac)
+            {
+                SetShopifyOrdersStatus("Invalid OAuth callback signature (HMAC).", Brushes.IndianRed);
+                return;
+            }
+
+            if (!callbackParams.TryGetValue("code", out string? code) || string.IsNullOrWhiteSpace(code))
+            {
+                SetShopifyOrdersStatus("OAuth callback missing authorization code.", Brushes.IndianRed);
+                return;
+            }
+
+            string token = await _shopifyService.ExchangeCodeForAccessTokenAsync(shopDomain, clientId, clientSecret, code);
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                SetShopifyOrdersStatus("Token exchange returned empty token.", Brushes.IndianRed);
+                return;
+            }
+
+            ShopifyAccessTokenPasswordBox.Password = token;
+            SetShopifyOrdersStatus("OAuth success. Access token filled. Click Load Orders.", Brushes.SeaGreen);
+        }
+        catch (Exception ex)
+        {
+            SetShopifyOrdersStatus($"OAuth failed: {ex.Message}", Brushes.IndianRed);
+        }
+        finally
+        {
+            if (listener.IsListening)
+            {
+                listener.Stop();
+            }
+
+            SetShopifyOrdersLoading(false);
+        }
     }
 
     private void RoomSkuSearchTextBox_KeyDown(object sender, KeyEventArgs e)
@@ -423,6 +656,7 @@ public partial class MainWindow : Window
         SetProfileStatus("Select a profile to edit PIN.", Brushes.SlateGray);
         SetStockStatus("Upload CSV to start stock sync.", Brushes.SlateGray);
         SetProductsStatus("Upload XLSX/CSV to sync products.", Brushes.SlateGray);
+        SetShopifyOrdersStatus("Enter shop domain and access token.", Brushes.SlateGray);
 
         CrudView.Visibility = Visibility.Collapsed;
         LoginView.Visibility = Visibility.Visible;
@@ -764,6 +998,105 @@ public partial class MainWindow : Window
         UploadProductsFileButton.IsEnabled = !isLoading;
     }
 
+    private void SetShopifyOrdersStatus(string message, Brush brush)
+    {
+        ShopifyOrdersStatusTextBlock.Text = message;
+        ShopifyOrdersStatusTextBlock.Foreground = brush;
+    }
+
+    private void SetShopifyOrdersLoading(bool isLoading)
+    {
+        LoadShopifyOrdersButton.IsEnabled = !isLoading;
+        StartShopifyOAuthButton.IsEnabled = !isLoading;
+    }
+
+    private static Dictionary<string, string> ParseQueryString(string? query)
+    {
+        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            return result;
+        }
+
+        string trimmed = query.StartsWith('?') ? query[1..] : query;
+        foreach (string piece in trimmed.Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            int idx = piece.IndexOf('=');
+            string key = idx >= 0 ? piece[..idx] : piece;
+            string value = idx >= 0 ? piece[(idx + 1)..] : string.Empty;
+            key = Uri.UnescapeDataString(key);
+            value = Uri.UnescapeDataString(value.Replace('+', ' '));
+            result[key] = value;
+        }
+
+        return result;
+    }
+
+    private static string BuildShopifyOrderDetailsText(ShopifyOrderItem order)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine($"Order ID: {Safe(order.OrderId)}");
+        sb.AppendLine($"Order Number: {Safe(order.OrderName)}");
+        sb.AppendLine($"Created At: {Safe(order.CreatedAt)}");
+        sb.AppendLine($"Processed At: {Safe(order.ProcessedAt)}");
+        sb.AppendLine();
+        sb.AppendLine("Customer Contact");
+        sb.AppendLine($"- Name: {Safe(order.CustomerName)}");
+        sb.AppendLine($"- Email: {Safe(order.Email)}");
+        sb.AppendLine($"- Phone: {Safe(order.Phone)}");
+        sb.AppendLine();
+        sb.AppendLine("Payment");
+        sb.AppendLine($"- Financial Status: {Safe(order.FinancialStatus)}");
+        sb.AppendLine($"- Fulfillment Status: {Safe(order.FulfillmentStatus)}");
+        sb.AppendLine($"- Currency: {Safe(order.Currency)}");
+        sb.AppendLine($"- Total: {Safe(order.TotalPrice)}");
+        sb.AppendLine($"- Subtotal: {Safe(order.SubtotalPrice)}");
+        sb.AppendLine($"- Tax: {Safe(order.TotalTax)}");
+        sb.AppendLine($"- Discount: {Safe(order.TotalDiscounts)}");
+        sb.AppendLine();
+        sb.AppendLine("Shipping");
+        sb.AppendLine($"- Method: {Safe(order.ShippingMethod)}");
+        sb.AppendLine($"- Address: {Safe(order.ShippingAddress)}");
+        sb.AppendLine();
+        sb.AppendLine("Billing");
+        sb.AppendLine($"- Address: {Safe(order.BillingAddress)}");
+        sb.AppendLine();
+        sb.AppendLine("Other");
+        sb.AppendLine($"- Tags: {Safe(order.Tags)}");
+        sb.AppendLine($"- Landing Site: {Safe(order.LandingSite)}");
+        sb.AppendLine($"- Referring Site: {Safe(order.ReferringSite)}");
+        sb.AppendLine($"- Note: {Safe(order.Note)}");
+        return sb.ToString();
+    }
+
+    private static string Safe(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "N/A" : value.Trim();
+    }
+
+    private void ShowShopifyOrderDetailsBySearch()
+    {
+        string keyword = ShopifyOrderSearchTextBox?.Text.Trim() ?? string.Empty;
+        if (_allShopifyOrders.Count == 0)
+        {
+            ShopifyOrderDetailsTextBox.Text = "No orders found.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(keyword))
+        {
+            ShopifyOrderDetailsTextBox.Text = "Type order number (example: #1881) to view details.";
+            return;
+        }
+
+        ShopifyOrderItem? exact = _allShopifyOrders.FirstOrDefault(x => string.Equals(x.OrderName, keyword, StringComparison.OrdinalIgnoreCase));
+        ShopifyOrderItem? match = exact ?? _allShopifyOrders.FirstOrDefault(x => x.OrderName.Contains(keyword, StringComparison.OrdinalIgnoreCase));
+
+        ShopifyOrderDetailsTextBox.Text = match is null
+            ? $"No order found for: {keyword}"
+            : BuildShopifyOrderDetailsText(match);
+    }
+
     private void ShowVendorContent()
     {
         RoomContentView.Visibility = Visibility.Collapsed;
@@ -771,6 +1104,8 @@ public partial class MainWindow : Window
         ProfileContentView.Visibility = Visibility.Collapsed;
         StockContentView.Visibility = Visibility.Collapsed;
         ProductsContentView.Visibility = Visibility.Collapsed;
+        ShopifyOrdersContentView.Visibility = Visibility.Collapsed;
+        ShopifyApiContentView.Visibility = Visibility.Collapsed;
     }
 
     private void ShowProfileContent()
@@ -780,6 +1115,8 @@ public partial class MainWindow : Window
         ProfileContentView.Visibility = Visibility.Visible;
         StockContentView.Visibility = Visibility.Collapsed;
         ProductsContentView.Visibility = Visibility.Collapsed;
+        ShopifyOrdersContentView.Visibility = Visibility.Collapsed;
+        ShopifyApiContentView.Visibility = Visibility.Collapsed;
     }
 
     private void ShowStockContent()
@@ -789,6 +1126,8 @@ public partial class MainWindow : Window
         ProfileContentView.Visibility = Visibility.Collapsed;
         StockContentView.Visibility = Visibility.Visible;
         ProductsContentView.Visibility = Visibility.Collapsed;
+        ShopifyOrdersContentView.Visibility = Visibility.Collapsed;
+        ShopifyApiContentView.Visibility = Visibility.Collapsed;
     }
 
     private void ShowProductsContent()
@@ -798,6 +1137,8 @@ public partial class MainWindow : Window
         ProfileContentView.Visibility = Visibility.Collapsed;
         StockContentView.Visibility = Visibility.Collapsed;
         ProductsContentView.Visibility = Visibility.Visible;
+        ShopifyOrdersContentView.Visibility = Visibility.Collapsed;
+        ShopifyApiContentView.Visibility = Visibility.Collapsed;
     }
 
     private void ShowRoomContent()
@@ -807,6 +1148,30 @@ public partial class MainWindow : Window
         ProfileContentView.Visibility = Visibility.Collapsed;
         StockContentView.Visibility = Visibility.Collapsed;
         ProductsContentView.Visibility = Visibility.Collapsed;
+        ShopifyOrdersContentView.Visibility = Visibility.Collapsed;
+        ShopifyApiContentView.Visibility = Visibility.Collapsed;
+    }
+
+    private void ShowShopifyOrdersContent()
+    {
+        RoomContentView.Visibility = Visibility.Collapsed;
+        VendorContentView.Visibility = Visibility.Collapsed;
+        ProfileContentView.Visibility = Visibility.Collapsed;
+        StockContentView.Visibility = Visibility.Collapsed;
+        ProductsContentView.Visibility = Visibility.Collapsed;
+        ShopifyOrdersContentView.Visibility = Visibility.Visible;
+        ShopifyApiContentView.Visibility = Visibility.Collapsed;
+    }
+
+    private void ShowShopifyApiContent()
+    {
+        RoomContentView.Visibility = Visibility.Collapsed;
+        VendorContentView.Visibility = Visibility.Collapsed;
+        ProfileContentView.Visibility = Visibility.Collapsed;
+        StockContentView.Visibility = Visibility.Collapsed;
+        ProductsContentView.Visibility = Visibility.Collapsed;
+        ShopifyOrdersContentView.Visibility = Visibility.Collapsed;
+        ShopifyApiContentView.Visibility = Visibility.Visible;
     }
 
     private void RunRoomSearch()
